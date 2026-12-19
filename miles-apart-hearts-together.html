@@ -39,6 +39,9 @@
 .sad-card p{font-size:14px;margin:6px 0}
 .gate-card .primary{margin:6px}
 .gate-back{border:0;background:transparent;text-decoration:underline;color:#dfcbd8;padding:10px}
+.opening-music{margin:18px auto 0;border-top:1px solid #e3b59644;padding-top:12px;font-size:13px;color:#dfcbd8}
+.opening-music iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;border-radius:14px;margin-top:10px;background:#19162a}
+.opening-music button{border:1px solid #e3b59688;border-radius:24px;background:#ffffff0c;padding:8px 14px}
 @keyframes twinkle{50%{opacity:.45;transform:scale(.8)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -65,6 +68,11 @@
    <button class="primary" type="submit">Unlock our story ♡</button>
    <button class="gate-back" id="backConfirm" type="button">Go back</button>
   </form>
+  <div class="opening-music">
+   <button id="openingMusicButton" type="button">♫ Play Stop The Wedding!</button>
+   <div>Ashe · Opening soundtrack</div>
+   <div id="openingPlayer" hidden></div>
+  </div>
  </div>
 </section>
 <main id="storyMain" hidden>
@@ -150,6 +158,19 @@ byId('backQuestion').addEventListener('click',()=>{showGateStep('gateQuestion');
 byId('secondYes').addEventListener('click',()=>{showGateStep('gatePassword');byId('nameInput').focus();});
 byId('backConfirm').addEventListener('click',()=>{showGateStep('gateConfirm');byId('secondYes').focus();});
 byId('nameInput').addEventListener('input',()=>{byId('gateError').hidden=true;});
+byId('openingMusicButton').addEventListener('click',()=>{
+ const player=byId('openingPlayer');
+ if(!player.firstElementChild){
+  const frame=document.createElement('iframe');
+  frame.title='Ashe — Stop The Wedding!';
+  frame.src='https://www.youtube-nocookie.com/embed/DLV8FpyxZPQ?autoplay=1&playsinline=1';
+  frame.allow='autoplay; encrypted-media; picture-in-picture';
+  frame.allowFullscreen=true;
+  player.appendChild(frame);
+ }
+ player.hidden=false;
+ byId('openingMusicButton').hidden=true;
+});
 byId('gatePassword').addEventListener('submit',event=>{
  event.preventDefault();
  if(byId('nameInput').value.trim()!=='REDGIE CABALIDA'){
@@ -158,6 +179,8 @@ byId('gatePassword').addEventListener('submit',event=>{
   byId('nameInput').focus();byId('nameInput').select();return;
  }
  byId('loveGate').hidden=true;byId('storyMain').hidden=false;
+ byId('openingPlayer').replaceChildren();
+ startMusic();
  byId('musicButton').focus();
 });
 const start=new Date(2025,6,20);
@@ -204,7 +227,6 @@ async function startMusic(){
  if(!awaitingGesture)return;
  try{await music.play();awaitingGesture=false;}catch(e){/* Keep the play button available. */}
 }
-startMusic();
 function startOnInteraction(event){
  if(!byId('loveGate').hidden||musicButton.contains(event.target)||byId('memoryVideo').contains(event.target))return;
  startMusic();
