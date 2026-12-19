@@ -39,7 +39,7 @@
 .sad-card p{font-size:14px;margin:6px 0}
 .gate-card .primary{margin:6px}
 .gate-back{border:0;background:transparent;text-decoration:underline;color:#dfcbd8;padding:10px}
-.opening-music{margin:18px auto 0;border-top:1px solid #e3b59644;padding-top:12px;font-size:13px;color:#dfcbd8}
+.opening-music{margin:16px auto 0;border:1px solid #e3b59666;border-radius:18px;padding:12px;font-size:13px;color:#dfcbd8;background:#1e192d88}
 .opening-music iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;border-radius:14px;margin-top:10px;background:#19162a}
 .opening-music button{border:1px solid #e3b59688;border-radius:24px;background:#ffffff0c;padding:8px 14px}
 @keyframes twinkle{50%{opacity:.45;transform:scale(.8)}}
@@ -50,6 +50,12 @@
 <section class="gate" id="loveGate" aria-label="A surprise for Kenlee">
  <div class="gate-card">
   <div class="eyebrow">A little question from Red ♡</div>
+  <div class="opening-music">
+   <button id="openingMusicButton" type="button">♫ Play Stop The Wedding!</button>
+   <div>Ashe · Opening soundtrack</div>
+   <div id="openingPlayer" hidden></div>
+   <a id="openingFallback" href="https://www.youtube.com/watch?v=DLV8FpyxZPQ" target="_blank" rel="noopener noreferrer" hidden>Open on YouTube if playback is blocked ↗</a>
+  </div>
   <div id="gateQuestion"><h1>Do you love me? 💗</h1><p>Be honest, Kenlee!</p>
    <div class="gate-actions" id="gateActions"><button class="gate-yes" id="firstYes">YES ♡</button><button class="gate-no" id="moveNo">NO</button></div>
   </div>
@@ -68,11 +74,6 @@
    <button class="primary" type="submit">Unlock our story ♡</button>
    <button class="gate-back" id="backConfirm" type="button">Go back</button>
   </form>
-  <div class="opening-music">
-   <button id="openingMusicButton" type="button">♫ Play Stop The Wedding!</button>
-   <div>Ashe · Opening soundtrack</div>
-   <div id="openingPlayer" hidden></div>
-  </div>
  </div>
 </section>
 <main id="storyMain" hidden>
@@ -153,12 +154,12 @@ byId('moveNo').addEventListener('click',()=>{
  }
  no.style.left=x+'px';no.style.top=y+'px';
 });
-byId('firstYes').addEventListener('click',()=>{showGateStep('gateConfirm');byId('secondYes').focus();});
+byId('firstYes').addEventListener('click',()=>{openSoundtrack();showGateStep('gateConfirm');byId('secondYes').focus();});
 byId('backQuestion').addEventListener('click',()=>{showGateStep('gateQuestion');byId('firstYes').focus();});
 byId('secondYes').addEventListener('click',()=>{showGateStep('gatePassword');byId('nameInput').focus();});
 byId('backConfirm').addEventListener('click',()=>{showGateStep('gateConfirm');byId('secondYes').focus();});
 byId('nameInput').addEventListener('input',()=>{byId('gateError').hidden=true;});
-byId('openingMusicButton').addEventListener('click',()=>{
+function openSoundtrack(){
  const player=byId('openingPlayer');
  if(!player.firstElementChild){
   const frame=document.createElement('iframe');
@@ -170,7 +171,9 @@ byId('openingMusicButton').addEventListener('click',()=>{
  }
  player.hidden=false;
  byId('openingMusicButton').hidden=true;
-});
+ byId('openingFallback').hidden=false;
+}
+byId('openingMusicButton').addEventListener('click',openSoundtrack);
 byId('gatePassword').addEventListener('submit',event=>{
  event.preventDefault();
  if(byId('nameInput').value.trim()!=='REDGIE CABALIDA'){
