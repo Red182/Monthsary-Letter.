@@ -37,8 +37,8 @@
 @keyframes sadBob{50%{transform:translateY(-4px) rotate(-7deg)}}
 .sad-card strong{display:block;font:400 23px Georgia,serif;color:#ffd1c6}
 .sad-card p{font-size:14px;margin:6px 0}
+.no-overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:#100e20aa;backdrop-filter:blur(3px)}
 .no-popup{width:min(88vw,350px);padding:24px;border:1px solid #e9b7a688;border-radius:24px;background:linear-gradient(145deg,#493348,#25273f);color:#ffe0c8;text-align:center;box-shadow:0 20px 65px #08081788}
-.no-popup::backdrop{background:#100e20aa;backdrop-filter:blur(3px)}
 .no-popup img{width:66px;height:78px;object-fit:contain;animation:sadBob 1.6s ease-in-out infinite}
 .no-popup h2{font:400 27px/1.2 Georgia,serif;margin:8px 0 16px}
 .gate-card .primary{margin:6px}
@@ -78,12 +78,14 @@
   </form>
  </div>
 </section>
-<dialog class="no-popup" id="noPopup" aria-labelledby="noPopupTitle">
+<div class="no-overlay" id="noOverlay" hidden>
+<div class="no-popup" id="noPopup" role="dialog" aria-modal="true" aria-labelledby="noPopupTitle">
  <img id="sadBee" alt="" aria-hidden="true">
  <div aria-hidden="true">🥺</div>
  <h2 id="noPopupTitle">I told you not to press NO</h2>
  <button class="primary" id="closeNoPopup" type="button">Sorry, bee 🐝</button>
-</dialog>
+</div>
+</div>
 <main id="storyMain" hidden>
 <nav class="nav"><div class="brand">Red &amp; Kenlee ♡</div><button class="music" id="musicButton" type="button" aria-pressed="false">♫ Play music</button></nav>
 <header class="hero"><div class="eyebrow">Our long distance love story</div><h1>Miles Apart,<br><em>Hearts Together</em></h1><p>From Negros to Manila, every day brings us one day closer.</p><a class="primary" href="#story">Explore our story ↓</a></header>
@@ -162,10 +164,13 @@ byId('moveNo').addEventListener('click',()=>{
   if(!overlaps&&Math.hypot(x-oldX,y-oldY)>35)break;
  }
  no.style.left=x+'px';no.style.top=y+'px';
- byId('noPopup').showModal();
+ byId('noOverlay').hidden=false;
+ byId('closeNoPopup').focus();
 });
-byId('closeNoPopup').addEventListener('click',()=>byId('noPopup').close());
-byId('noPopup').addEventListener('close',()=>byId('moveNo').focus());
+function closeNoPopup(){byId('noOverlay').hidden=true;byId('moveNo').focus();}
+byId('closeNoPopup').addEventListener('click',closeNoPopup);
+byId('noOverlay').addEventListener('click',event=>{if(event.target===byId('noOverlay'))closeNoPopup();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!byId('noOverlay').hidden)closeNoPopup();});
 byId('firstYes').addEventListener('click',()=>{openSoundtrack();showGateStep('gateConfirm');byId('secondYes').focus();});
 byId('backQuestion').addEventListener('click',()=>{showGateStep('gateQuestion');byId('firstYes').focus();});
 byId('secondYes').addEventListener('click',()=>{showGateStep('gatePassword');byId('nameInput').focus();});
